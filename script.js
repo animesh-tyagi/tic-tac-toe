@@ -13,8 +13,10 @@ const gameBoard = (() => {
     //retrive board;
     const getBoard = () => board;
 
-    const move = (Player, Cell) => {
-        if(Cell.value !== 0) {
+    const move = (Player, row, column) => {
+        const b = getBoard();
+        const Cell = b[row][column];
+        if(Cell.getValue() !== 0) {
             return;
         }
         Cell.setValue(Player.token);
@@ -42,7 +44,7 @@ function Player(name, token) {
     return {name, token};
 }
 
-const playGame = (() => {
+const gameController = (() => {
     const p1 = Player("p1", 1);
     const p2 = Player("p2", 2);
 
@@ -60,8 +62,9 @@ const playGame = (() => {
         console.log(`${getActivePlayer().name}'s turn`);
     };
 
-    const playRound = (cell) => {
-        gameBoard.move(getActivePlayer(), cell);
+    const playRound = (row, column) => {
+        //console.log(getActivePlayer());
+        gameBoard.move(getActivePlayer(), row, column);
         switchTurn();
         printNewRound();
     }
@@ -73,6 +76,46 @@ const playGame = (() => {
         getActivePlayer
     }
 })();
+
+const ScreenController = (() => {
+    const boardElement = document.querySelector(".board");
+
+    function updateScreen() {
+        boardElement.innerHTML = "";
+        const board = gameBoard.getBoard();
+        const activePlayer = gameController.getActivePlayer();
+        
+        const turn = document.querySelector(".turn");
+        turn.innerHTML = `${activePlayer.name}'s turn...`;
+
+        board.forEach((row, index) => {
+            const r = index;
+            row.forEach((cell, index)=> {
+                const c = index;
+                const cellButton = document.createElement("button");
+                cellButton.classList.add("cell");
+                cellButton.dataset.row = r;
+                cellButton.dataset.column = c;
+
+                cellButton.textContent = cell.getValue();
+                boardElement.appendChild(cellButton);
+            });
+        });
+    };
+
+    boardElement.addEventListener("click", (e) => {
+        const r = e.target.dataset.row;
+        const c = e.target.dataset.column;
+        //console.log(cell);
+        gameController.playRound(r, c);
+        updateScreen();
+        gameController.printNewRound();
+    });
+
+    updateScreen();
+})();
+
+
 
 
 

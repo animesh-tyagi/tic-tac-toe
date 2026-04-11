@@ -1,0 +1,18 @@
+body {
+    display: flex;
+    height: 100vh;
+    flex-direction: column;
+    font-family: 'Courier New', Courier, monospace;
+    margin: 0px;
+}
+
+.header {
+    display: flex;
+    font-size: 40px;
+    justify-content: center;
+}
+
+.content {
+    display: flex;
+
+}
