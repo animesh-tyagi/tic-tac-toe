@@ -54,6 +54,10 @@ const gameController = (() => {
 
     const getActivePlayer = () => activePlayer;
 
+    function resetActivePlayer() {
+        activePlayer = players[0];
+    }
+
     function checkRows() {
         const currentPlayer = getActivePlayer();
         const board = gameBoard.getBoard();
@@ -125,14 +129,11 @@ const gameController = (() => {
         gameBoard.move(getActivePlayer(), row, column);
         if(checkWin()) {
             const turn = document.querySelector(".turn");
-            console.log(turn);
             turn.innerHTML = `${getActivePlayer().name} won the game!`;
-            console.log(turn);
             const container = document.querySelector(".container");
             const resetButton = document.createElement("button");
             resetButton.classList.add("reset");
             resetButton.textContent = "Play Again";
-            console.log(container, resetButton);
             container.appendChild(resetButton);
             return "win";
         }
@@ -144,7 +145,8 @@ const gameController = (() => {
 
     return {
         playRound,
-        getActivePlayer
+        getActivePlayer,
+        resetActivePlayer
     }
 })();
 
@@ -161,6 +163,7 @@ const ScreenController = (() => {
 
         //so I wanna update the screen even afterh the game is won but the line right above will overwrite the win message so I'm just rewriting it again cause this is the best and cleanest way I could think of.
         if(result==="win") {
+            boardElement.removeEventListener("click", handleClick);
             turn.innerHTML = `${gameController.getActivePlayer().name} won the game!`;
         }
 
@@ -179,7 +182,7 @@ const ScreenController = (() => {
         });
     };
 
-    boardElement.addEventListener("click", (e) => {
+    function handleClick(e) {
         const r = e.target.dataset.row;
         const c = e.target.dataset.column;
         const board = gameBoard.getBoard();
@@ -191,20 +194,33 @@ const ScreenController = (() => {
         
         const result = gameController.playRound(r, c);
         updateScreen(result);
-    });
+    }
+
+    boardElement.addEventListener("click", handleClick);
 
     //reset button event listener
-    //const resetButton = document.querySelector("reset");
-    //resetButton.addEventListener("click", (e) => {
+    const container = document.querySelector(".container");
+    container.addEventListener("click", (e) => {
+        if(e.target.classList.contains("reset")) {
+            //reset player
+            gameController.resetActivePlayer();
+            const turn = document.querySelector(".turn");
+            turn.innerHTML = `${gameController.getActivePlayer().name}'s turn...`;
 
-    //});
+            //reset game board
+            const board = gameBoard.getBoard();
+            board.forEach((row)=> {
+                row.forEach((cell) => {
+                    cell.setValue(0);
+                });
+            });
+
+            //add event listener
+            boardElement.addEventListener("click", handleClick);
+            updateScreen();
+            e.target.remove();
+        } 
+    });
 
     updateScreen();
 })();
-
-
-
-
-
-
-
