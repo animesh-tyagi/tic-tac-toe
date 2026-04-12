@@ -54,14 +54,88 @@ const gameController = (() => {
 
     const getActivePlayer = () => activePlayer;
 
+    function checkRows() {
+        const currentPlayer = getActivePlayer();
+        const board = gameBoard.getBoard();
+        for(let i=0; i<3; i++) {
+            let flag = true;
+            for(let j=0; j<3; j++) {
+                if(board[i][j].getValue()!==currentPlayer.token) {
+                    flag = false;
+                }
+            }
+            if(flag){
+                return flag;
+            }
+        }
+        return false;
+    }
+
+    function checkColumns() {
+        const currentPlayer = getActivePlayer();
+        const board = gameBoard.getBoard();
+        for(let i=0; i<3; i++) {
+            let flag = true;
+            for(let j=0; j<3; j++) {
+                if(board[j][i].getValue()!==currentPlayer.token) {
+                    flag = false;
+                }
+            }
+            if(flag){
+                return flag;
+            }
+        }
+        return false;
+    }
+
+    function checkDiagonals() {
+        const currentPlayer = getActivePlayer();
+        const board = gameBoard.getBoard();
+
+        let flag = true;
+        for(let i=0; i<3; i++) {
+            if(board[i][i].getValue()!==currentPlayer.token) {
+                flag = false;
+            }
+        }
+        if(flag) {
+            return flag;
+        }
+
+        let flag2 = true;
+        for(let i=0; i<3; i++) {
+            if(board[i][2-i].getValue()!==currentPlayer.token) {
+                flag2 = false;
+            }
+        }
+        return flag2;
+
+    }
+
+    function checkWin() {
+        return checkRows() || checkColumns() || checkDiagonals();  
+    }
+
     const printNewRound = () => {
         gameBoard.printBoard();
         console.log(`${getActivePlayer().name}'s turn`);
     };
 
     const playRound = (row, column) => {
-        //console.log(getActivePlayer());
         gameBoard.move(getActivePlayer(), row, column);
+        if(checkWin()) {
+            const turn = document.querySelector(".turn");
+            console.log(turn);
+            turn.innerHTML = `${getActivePlayer().name} won the game!`;
+            console.log(turn);
+            const container = document.querySelector(".container");
+            const resetButton = document.createElement("button");
+            resetButton.classList.add("reset");
+            resetButton.textContent = "Play Again";
+            console.log(container, resetButton);
+            container.appendChild(resetButton);
+            return "win";
+        }
         switchTurn();
         printNewRound();
     }
@@ -77,13 +151,18 @@ const gameController = (() => {
 const ScreenController = (() => {
     const boardElement = document.querySelector(".board");
 
-    function updateScreen() {
+    function updateScreen(result) {
         boardElement.innerHTML = "";
         const board = gameBoard.getBoard();
         const activePlayer = gameController.getActivePlayer();
         
         const turn = document.querySelector(".turn");
         turn.innerHTML = `${activePlayer.name}'s turn...`;
+
+        //so I wanna update the screen even afterh the game is won but the line right above will overwrite the win message so I'm just rewriting it again cause this is the best and cleanest way I could think of.
+        if(result==="win") {
+            turn.innerHTML = `${gameController.getActivePlayer().name} won the game!`;
+        }
 
         board.forEach((row, index) => {
             const r = index;
@@ -110,9 +189,15 @@ const ScreenController = (() => {
             return;
         }
         
-        gameController.playRound(r, c);
-        updateScreen();
+        const result = gameController.playRound(r, c);
+        updateScreen(result);
     });
+
+    //reset button event listener
+    //const resetButton = document.querySelector("reset");
+    //resetButton.addEventListener("click", (e) => {
+
+    //});
 
     updateScreen();
 })();
