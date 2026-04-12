@@ -16,9 +16,6 @@ const gameBoard = (() => {
     const move = (Player, row, column) => {
         const b = getBoard();
         const Cell = b[row][column];
-        if(Cell.getValue() !== 0) {
-            return;
-        }
         Cell.setValue(Player.token);
     };
 
@@ -106,10 +103,15 @@ const ScreenController = (() => {
     boardElement.addEventListener("click", (e) => {
         const r = e.target.dataset.row;
         const c = e.target.dataset.column;
-        //console.log(cell);
+        const board = gameBoard.getBoard();
+        const cell = board[r][c];
+
+        if(cell.getValue()!==0) {
+            return;
+        }
+        
         gameController.playRound(r, c);
         updateScreen();
-        gameController.printNewRound();
     });
 
     updateScreen();
